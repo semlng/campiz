@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campiz Wireframe — 동아리 측 v0.1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+  <style>
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                   "Pretendard", "Noto Sans KR", sans-serif;
+    }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+<div x-data="campizApp()" x-cloak class="min-h-screen flex">
+
+  <!-- ============================================================ -->
+  <!-- 좌측 디버그 네비 (와이어프레임 확인용. 실서비스에는 없음) -->
+  <!-- ============================================================ -->
+  <aside class="hidden md:block w-60 bg-white border-r border-gray-200 fixed h-screen overflow-auto">
+    <div class="p-4 border-b border-gray-100">
+      <div class="text-base font-bold text-emerald-700">CAMPIZ</div>
+      <div class="text-xs text-gray-400 mt-0.5">Wireframe · 동아리 측 v0.1</div>
+    </div>
+
+    <div class="p-3 space-y-1">
+      <div class="text-[10px] font-bold text-gray-400 px-2 py-1">화면</div>
+      <template x-for="s in screens" :key="s.id">
+        <button @click="goto(s.id)" class="w-full text-left text-sm px-2.5 py-1.5 rounded-md transition"
+          :class="screen===s.id ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-gray-600 hover:bg-gray-50'">
+          <span x-text="s.label"></span>
+        </button>
+      </template>
+
+      <div class="text-[10px] font-bold text-gray-400 px-2 py-1 pt-3" x-show="screen==='home'">홈 탭</div>
+      <template x-for="t in homeTabs" :key="t.id" x-if="screen==='home'">
+        <button @click="tab=t.id" class="w-full text-left text-xs px-2.5 py-1 rounded-md transition"
+          :class="tab===t.id ? 'bg-gray-100 text-gray-900 font-medium' : 'text-gray-500 hover:bg-gray-50'">
+          <span x-text="'· ' + t.label"></span>
+        </button>
+      </template>
+    </div>
+
+    <div class="p-3 mt-4 border-t border-gray-100 text-[11px] text-gray-400 leading-relaxed">
+      ※ 이 사이드바는 와이어프레임 확인용입니다. 실 서비스에는 노출되지 않습니다.<br><br>
+      <strong>스코프:</strong> 동아리 측 5개 화면<br>
+      <strong>기업 측:</strong> 거울 구조(v0.2)<br>
+      <strong>인증:</strong> 학교 메일(.ac.kr)<br>
+      <strong>매칭 후:</strong> 이메일 전송
+    </div>
+  </aside>
+
+  <!-- ============================================================ -->
+  <!-- 메인 화면 (모바일 mock-up)                                   -->
+  <!-- ============================================================ -->
+  <main class="flex-1 md:ml-60 flex justify-center items-start py-8 px-4">
+    <div class="w-full max-w-md bg-white shadow-md rounded-xl min-h-[760px] relative overflow-hidden border border-gray-200">
+
+      <!-- ┌─────────────────────────────────────────┐ -->
+      <!-- │ ① 랜딩                                  │ -->
+      <!-- └─────────────────────────────────────────┘ -->
+      <section x-show="screen==='landing'" x-transition class="min-h-[760px] flex flex-col">
+        <div class="px-6 py-5 flex items-center justify-between border-b border-gray-100">
+          <div class="text-xl font-bold text-emerald-700">CAMPIZ</div>
+          <button class="text-sm text-gray-500">로그인</button>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center px-8 text-center">
+          <div class="text-2xl font-bold text-gray-900">동아리 × 기업,</div>
+          <div class="text-2xl font-bold text-gray-900 mb-3">제휴를 잇다</div>
+          <div class="text-sm text-gray-500 mb-12">
+            대학생 동아리와 기업을 연결하는<br>제휴 매칭 플랫폼
+          </div>
+
+          <button @click="goto('signup')"
+            class="w-full bg-emerald-600 text-white font-medium rounded-lg py-3.5 mb-2.5 hover:bg-emerald-700 transition">
+            동아리로 시작하기
+          </button>
+          <button @click="showToast('기업 측은 v0.2에서 구현 예정')"
+            class="w-full border border-gray-300 text-gray-700 font-medium rounded-lg py-3.5 hover:bg-gray-50 transition">
+            기업으로 시작하기
+          </button>
+          <div class="text-xs text-gray-400 mt-3">(기업 측은 v0.2에서 구현 예정)</div>
+        </div>
+
+        <div class="px-6 py-4 text-xs text-gray-400 text-center border-t border-gray-100">
+          Campiz © 2026 · Wireframe v0.1
+        </div>
+      </section>
+
+      <!-- ┌─────────────────────────────────────────┐ -->
+      <!-- │ ② 가입 (동아리 측)                       │ -->
+      <!-- └─────────────────────────────────────────┘ -->
+      <section x-show="screen==='signup'" x-transition class="min-h-[760px]">
+        <header class="px-4 py-3 border-b border-gray-100 flex items-center sticky top-0 bg-white">
+          <button @click="goto('landing')" class="text-gray-500 mr-3 text-lg">←</button>
+          <div class="text-base font-semibold">동아리 가입</div>
+        </header>
+
+        <div class="px-6 py-5 space-y-6">
+          <!-- ① 이메일 인증 -->
+          <div>
+            <div class="text-xs font-bold text-gray-500 mb-2">① 학교 이메일 인증</div>
+            <div class="flex gap-2">
+              <input type="text" placeholder="email@univ.ac.kr"
+                class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+              <button class="px-3 py-2 bg-gray-900 text-white rounded-lg text-sm">인증요청</button>
+            </div>
+            <div class="text-xs text-gray-400 mt-1.5">학교 메일(.ac.kr)만 가입 가능합니다</div>
+          </div>
+
+          <!-- ② 동아리 프로필 -->
+          <div>
+            <div class="text-xs font-bold text-gray-500 mb-2">② 동아리 프로필</div>
+            <div class="space-y-2.5">
+              <input type="text" placeholder="동아리명"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+              <input type="text" placeholder="소속 학교"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+              <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-600 focus:border-emerald-500 focus:outline-none">
+                <option>카테고리 선택</option>
+                <option>IT/개발</option>
+                <option>학술</option>
+                <option>예술/문화</option>
+                <option>봉사/사회</option>
+                <option>체육</option>
+              </select>
+              <div class="flex gap-2 text-sm">
+                <label class="flex-1 border border-gray-300 rounded-lg px-2 py-2 text-center text-gray-600 cursor-pointer">
+                  <input type="radio" name="size" class="mr-1">10명 이하
+                </label>
+                <label class="flex-1 border border-gray-300 rounded-lg px-2 py-2 text-center text-gray-600 cursor-pointer">
+                  <input type="radio" name="size" class="mr-1">10–30
+                </label>
+                <label class="flex-1 border border-gray-300 rounded-lg px-2 py-2 text-center text-gray-600 cursor-pointer">
+                  <input type="radio" name="size" class="mr-1">30+
+                </label>
+              </div>
+              <textarea placeholder="동아리 소개 (활동·성과·문화 등)"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-20 resize-none focus:border-emerald-500 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- ③ 원하는 제휴 유형 -->
+          <div>
+            <div class="text-xs font-bold text-gray-500 mb-2">③ 원하는 제휴 유형 (다중 선택)</div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <template x-for="t in ['후원금','물품','멘토링','공간','채용연계','콘텐츠협업']">
+                <label class="border border-gray-300 rounded-lg px-2 py-2 text-center text-gray-600 cursor-pointer hover:border-emerald-500 hover:text-emerald-700">
+                  <input type="checkbox" class="hidden">
+                  <span x-text="t"></span>
+                </label>
+              </template>
+            </div>
+          </div>
+
+          <button @click="goto('home'); showToast('가입이 완료되었습니다')"
+            class="w-full bg-emerald-600 text-white font-medium rounded-lg py-3 hover:bg-emerald-700 transition">
+            가입 완료
+          </button>
+        </div>
+      </section>
+
+      <!-- ┌─────────────────────────────────────────┐ -->
+      <!-- │ ③ 홈 (탭 3개)                            │ -->
+      <!-- └─────────────────────────────────────────┘ -->
+      <section x-show="screen==='home'" x-transition class="min-h-[760px] flex flex-col">
+        <header class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+          <div class="text-lg font-bold text-emerald-700">CAMPIZ</div>
+          <div class="flex items-center gap-4">
+            <button class="relative text-gray-500 text-lg">🔔
+              <span class="absolute -top-1 -right-2 bg-red-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">3</span>
+            </button>
+            <button class="text-gray-500 text-lg">👤</button>
+          </div>
+        </header>
+
+        <!-- 탭 -->
+        <div class="flex border-b border-gray-100">
+          <template x-for="t in homeTabs" :key="t.id">
+            <button @click="tab=t.id" class="flex-1 py-3 text-sm font-medium transition relative"
+              :class="tab===t.id ? 'text-emerald-700' : 'text-gray-500'">
+              <span x-text="t.label"></span>
+              <span x-show="t.badge" class="ml-1 text-[10px] bg-emerald-100 text-emerald-700 px-1.5 rounded" x-text="t.badge"></span>
+              <span x-show="tab===t.id" class="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- 추천 탭 -->
+        <div x-show="tab==='recommend'" class="flex-1 px-4 py-4 space-y-3 bg-gray-50">
+          <div class="text-xs text-gray-500 px-1">우리 동아리에 추천되는 기업 (카테고리·제휴유형 매칭)</div>
+          <template x-for="c in companies" :key="c.id">
+            <div @click="openCompany(c)"
+              class="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer hover:border-emerald-400 transition">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 bg-gray-100 rounded text-[10px] flex items-center justify-center text-gray-400 shrink-0">로고</div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold text-sm" x-text="c.name"></div>
+                  <div class="text-xs text-gray-500" x-text="c.industry + ' · ' + c.location"></div>
+                  <div class="text-xs text-gray-700 mt-1 truncate" x-text="'“' + c.pitch + '”'"></div>
+                  <div class="flex gap-1 mt-2 flex-wrap">
+                    <template x-for="t in c.types">
+                      <span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded" x-text="t"></span>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- 탐색 탭 -->
+        <div x-show="tab==='search'" class="flex-1 bg-gray-50">
+          <div class="px-4 py-3 bg-white border-b border-gray-100">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-gray-400">🔍</span>
+              <input type="text" placeholder="기업명·키워드 검색"
+                class="flex-1 text-sm focus:outline-none">
+            </div>
+            <div class="flex gap-1.5 text-xs items-center">
+              <button class="border border-gray-300 rounded-full px-2.5 py-1 text-gray-600">업종 ▾</button>
+              <button class="border border-gray-300 rounded-full px-2.5 py-1 text-gray-600">제휴유형 ▾</button>
+              <button class="border border-gray-300 rounded-full px-2.5 py-1 text-gray-600">지역 ▾</button>
+              <button class="ml-auto text-gray-500">최신순 ▾</button>
+            </div>
+          </div>
+          <div class="px-4 py-4 space-y-2.5">
+            <template x-for="c in companies" :key="c.id">
+              <div @click="openCompany(c)"
+                class="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer hover:border-emerald-400 transition flex items-center gap-3">
+                <div class="w-10 h-10 bg-gray-100 rounded text-[10px] flex items-center justify-center text-gray-400 shrink-0">로고</div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold text-sm" x-text="c.name"></div>
+                  <div class="text-xs text-gray-500" x-text="c.industry"></div>
+                </div>
+                <div class="flex gap-1 flex-wrap justify-end">
+                  <template x-for="t in c.types.slice(0,2)">
+                    <span class="text-[10px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded" x-text="t"></span>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- 내 매칭 탭 -->
+        <div x-show="tab==='matching'" class="flex-1 px-4 py-4 space-y-5 bg-gray-50">
+          <div>
+            <div class="text-xs font-bold text-gray-500 mb-2 flex items-center justify-between">
+              <span>보낸 제안 (<span x-text="proposals.length"></span>)</span>
+            </div>
+            <div class="space-y-2">
+              <template x-for="(p,i) in proposals" :key="i">
+                <div class="bg-white border border-gray-200 rounded-lg p-3 flex items-center justify-between text-sm">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-medium" x-text="p.company"></div>
+                    <div class="text-xs text-gray-500 mt-0.5">
+                      상태: <span x-text="p.status"
+                        :class="{
+                          'text-emerald-700 font-medium': p.status==='수락',
+                          'text-gray-500': p.status==='대기중',
+                          'text-gray-400': p.status==='거절'
+                        }"></span>
+                      <span x-show="p.status==='수락'" class="text-emerald-600 ml-1">· 📧 이메일 전송됨</span>
+                    </div>
+                  </div>
+                  <div class="text-xs text-gray-400 ml-2" x-text="p.deadline"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-gray-500 mb-2">
+              받은 제안 (<span x-text="receivedProposals.length"></span>)
+              <span class="text-gray-400 font-normal">※ 기업이 먼저 보낸 제안</span>
+            </div>
+            <div class="space-y-2">
+              <template x-for="r in receivedProposals" :key="r.id">
+                <div @click="openReceived(r)"
+                  class="bg-white border border-gray-200 rounded-lg p-3 text-sm cursor-pointer hover:border-emerald-400 transition">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="font-medium" x-text="r.company"></span>
+                    <span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded" x-text="r.type"></span>
+                    <span class="text-[10px] bg-red-50 text-red-600 px-1.5 py-0.5 rounded">신규</span>
+                  </div>
+                  <div class="text-xs text-gray-700 truncate" x-text="r.title"></div>
+                  <div class="text-[11px] text-gray-400 mt-1" x-text="r.senderName + ' · ' + r.receivedAt"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ┌─────────────────────────────────────────┐ -->
+      <!-- │ ④ 기업 상세                              │ -->
+      <!-- └─────────────────────────────────────────┘ -->
+      <section x-show="screen==='company' && selectedCompany" x-transition class="min-h-[760px] pb-20">
+        <header class="px-4 py-3 border-b border-gray-100 flex items-center sticky top-0 bg-white">
+          <button @click="goto('home')" class="text-gray-500 mr-3 text-lg">←</button>
+          <div class="text-base font-semibold">기업 상세</div>
+        </header>
+
+        <template x-if="selectedCompany">
+          <div class="px-5 py-5">
+            <div class="flex items-start gap-3 mb-5">
+              <div class="w-14 h-14 bg-gray-100 rounded text-[10px] flex items-center justify-center text-gray-400 shrink-0">로고</div>
+              <div class="min-w-0">
+                <div class="text-lg font-bold" x-text="selectedCompany.name"></div>
+                <div class="text-xs text-gray-500" x-text="selectedCompany.industry + ' · ' + selectedCompany.location"></div>
+                <div class="text-xs text-emerald-700 mt-0.5">✓ 도메인 인증된 기업</div>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <div class="text-xs font-bold text-gray-500 mb-2">제공 가능한 제휴</div>
+              <div class="flex gap-1.5 flex-wrap">
+                <template x-for="t in selectedCompany.types">
+                  <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full" x-text="t"></span>
+                </template>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <div class="text-xs font-bold text-gray-500 mb-2">회사 소개</div>
+              <div class="text-sm text-gray-700 leading-relaxed">
+                저희는 대학생 동아리를 적극 후원하는 기업입니다. 매년 후원금·물품 지원·멘토링을 통해 청년 활동을 응원하고 있습니다.
+              </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-3">
+              <div class="text-xs font-bold text-gray-500 mb-1">담당자 한마디</div>
+              <div class="text-sm text-gray-700" x-text="'“' + selectedCompany.pitch + '”'"></div>
+            </div>
+          </div>
+        </template>
+
+        <!-- 하단 고정 CTA -->
+        <div class="absolute bottom-0 left-0 right-0 px-5 py-3 bg-white border-t border-gray-100">
+          <button @click="proposalModal=true"
+            class="w-full bg-emerald-600 text-white font-medium rounded-lg py-3 hover:bg-emerald-700 transition">
+            제안 보내기
+          </button>
+        </div>
+      </section>
+
+      <!-- ┌─────────────────────────────────────────┐ -->
+      <!-- │ ⑤ 받은 제안 상세                          │ -->
+      <!-- └─────────────────────────────────────────┘ -->
+      <section x-show="screen==='received' && selectedReceived" x-transition class="min-h-[760px] pb-24">
+        <header class="px-4 py-3 border-b border-gray-100 flex items-center sticky top-0 bg-white z-10">
+          <button @click="goto('home'); tab='matching'" class="text-gray-500 mr-3 text-lg">←</button>
+          <div class="text-base font-semibold">받은 제안</div>
+        </header>
+
+        <template x-if="selectedReceived">
+          <div class="px-5 py-5 space-y-5">
+
+            <!-- 기업 정보 -->
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 bg-gray-100 rounded text-[10px] flex items-center justify-center text-gray-400 shrink-0">로고</div>
+              <div class="min-w-0">
+                <div class="font-bold" x-text="selectedReceived.company"></div>
+                <div class="text-xs text-gray-500" x-text="selectedReceived.industry + ' · ' + selectedReceived.location"></div>
+                <div class="text-xs text-emerald-700 mt-0.5" x-show="selectedReceived.verified">✓ 도메인 인증된 기업</div>
+              </div>
+            </div>
+
+            <!-- 제안 유형 / 받은 시점 -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full" x-text="selectedReceived.type"></span>
+              <div class="text-xs text-gray-400" x-text="'받은 시점: ' + selectedReceived.receivedAt"></div>
+            </div>
+
+            <hr class="border-gray-100">
+
+            <!-- 보낸 사람 -->
+            <div>
+              <div class="text-xs font-bold text-gray-500 mb-1.5">보낸 사람</div>
+              <div class="text-sm" x-text="selectedReceived.senderName"></div>
+              <div class="text-xs text-gray-500" x-text="selectedReceived.senderEmail"></div>
+            </div>
+
+            <!-- 제안 받은 내용 -->
+            <div>
+              <div class="text-xs font-bold text-gray-500 mb-2">제안 받은 내용</div>
+              <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                <div class="text-sm font-semibold mb-2.5 text-gray-900" x-text="selectedReceived.proposal.title"></div>
+                <div class="text-sm text-gray-700 whitespace-pre-line leading-relaxed" x-text="selectedReceived.proposal.content"></div>
+
+                <!-- 첨부 (제안 안에 통합) -->
+                <div x-show="selectedReceived.attachments && selectedReceived.attachments.length"
+                     class="mt-4 pt-3 border-t border-gray-200">
+                  <div class="text-[11px] font-bold text-gray-500 mb-1.5">첨부</div>
+                  <div class="space-y-1.5">
+                    <template x-for="a in selectedReceived.attachments">
+                      <div class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm flex items-center gap-2">
+                        <span>📎</span>
+                        <span class="flex-1 truncate" x-text="a.name"></span>
+                        <span class="text-xs text-gray-400" x-text="a.size"></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 대화 -->
+            <div>
+              <div class="text-xs font-bold text-gray-500 mb-2 flex items-center justify-between">
+                <span>대화 (<span x-text="selectedReceived.thread.length"></span>)</span>
+                <span class="text-[10px] text-gray-400 font-normal">제안에 대한 질문·답변</span>
+              </div>
+              <div class="space-y-2.5">
+                <template x-for="m in selectedReceived.thread" :key="m.id">
+                  <div class="border rounded-lg p-3"
+                       :class="m.author === 'club' ? 'bg-emerald-50 border-emerald-100' : 'bg-gray-50 border-gray-100'">
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                           :class="m.author === 'club' ? 'bg-emerald-200 text-emerald-800' : 'bg-gray-300 text-gray-700'"
+                           x-text="m.author === 'club' ? '동' : '기'"></div>
+                      <span class="text-xs font-medium" x-text="m.authorName"></span>
+                      <span x-show="m.author === 'club'" class="text-[10px] text-emerald-700">(나)</span>
+                      <span class="text-[10px] text-gray-400 ml-auto" x-text="m.createdAt"></span>
+                    </div>
+                    <div x-show="m.tag" class="mb-1.5">
+                      <span class="inline-block text-[10px] px-1.5 py-0.5 rounded font-medium"
+                            :class="m.tag === '질문' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'"
+                            x-text="m.tag"></span>
+                    </div>
+                    <div class="text-sm text-gray-700 whitespace-pre-line leading-relaxed" x-text="m.content"></div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- 답변 입력 -->
+            <div class="border-t border-gray-100 pt-4">
+              <div class="text-xs font-bold text-gray-500 mb-2">답변 보내기</div>
+              <div class="flex gap-1.5 mb-2 text-[11px] items-center">
+                <button @click="newMessageTag = newMessageTag === '질문' ? '' : '질문'"
+                        class="border rounded-full px-2.5 py-1 transition"
+                        :class="newMessageTag === '질문' ? 'bg-amber-100 border-amber-300 text-amber-800 font-medium' : 'border-gray-300 text-gray-600 hover:border-gray-400'">
+                  질문
+                </button>
+                <button @click="newMessageTag = newMessageTag === '카운터제안' ? '' : '카운터제안'"
+                        class="border rounded-full px-2.5 py-1 transition"
+                        :class="newMessageTag === '카운터제안' ? 'bg-blue-100 border-blue-300 text-blue-800 font-medium' : 'border-gray-300 text-gray-600 hover:border-gray-400'">
+                  카운터제안
+                </button>
+                <span class="text-[10px] text-gray-400 ml-auto">(태그 선택 시 메시지에 라벨)</span>
+              </div>
+              <textarea x-model="newMessage"
+                        placeholder="궁금한 점·새로운 제안·답변을 적어주세요"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-20 resize-none focus:border-emerald-500 focus:outline-none"></textarea>
+              <button @click="sendMessage()"
+                      :disabled="!newMessage.trim()"
+                      class="w-full mt-2 bg-emerald-600 text-white font-medium rounded-lg py-2.5 text-sm hover:bg-emerald-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                보내기
+              </button>
+            </div>
+
+            <!-- 토론 placeholder (정책 미정 영역) -->
+            <div class="border-2 border-dashed border-amber-300 bg-amber-50 rounded-lg p-3">
+              <div class="text-xs font-bold text-amber-800 mb-1">⚠ 정책 미정 — 토론 필요</div>
+              <ul class="text-xs text-amber-900 list-disc list-inside space-y-0.5 leading-relaxed">
+                <li>스레드는 in-platform, 매칭 후엔 off-platform(이메일) — 전환 분기점은? (수락 누르는 순간?)</li>
+                <li>메시지 유형 라벨: 질문·카운터제안만? 더 세분화? 자유 텍스트만?</li>
+                <li>카운터제안은 자유텍스트 vs 구조화(시기·인원·비용 필드)?</li>
+                <li>수락 후엔 스레드 잠금? 계속 열림?</li>
+                <li>기업이 답변 안 하면? 마감일·재촉 알림 정책?</li>
+                <li>거절 시 사유 입력 필수/선택/없음?</li>
+              </ul>
+            </div>
+          </div>
+        </template>
+
+        <!-- 하단 고정 CTA (placeholder) -->
+        <div class="absolute bottom-0 left-0 right-0 px-5 py-3 bg-white border-t border-gray-100 flex gap-2">
+          <button @click="showToast('거절 정책 미정 — 토론 필요')"
+            class="flex-1 border border-gray-300 text-gray-700 font-medium rounded-lg py-3 hover:bg-gray-50 transition">
+            거절
+          </button>
+          <button @click="showToast('수락 정책 미정 — 토론 필요')"
+            class="flex-1 bg-emerald-600 text-white font-medium rounded-lg py-3 hover:bg-emerald-700 transition">
+            수락
+          </button>
+        </div>
+      </section>
+
+      <!-- ┌─────────────────────────────────────────┐ -->
+      <!-- │ 제안 보내기 모달                          │ -->
+      <!-- └─────────────────────────────────────────┘ -->
+      <div x-show="proposalModal" x-transition.opacity
+        class="absolute inset-0 bg-black/40 flex items-end z-40"
+        @click.self="proposalModal=false">
+        <div x-show="proposalModal"
+          x-transition:enter="transition transform ease-out duration-200"
+          x-transition:enter-start="translate-y-full"
+          x-transition:enter-end="translate-y-0"
+          class="bg-white w-full rounded-t-2xl p-5 max-h-[88%] overflow-auto">
+
+          <div class="flex items-center justify-between mb-4">
+            <div class="font-bold text-base"
+              x-text="selectedCompany ? selectedCompany.name + '에 제안 보내기' : ''"></div>
+            <button @click="proposalModal=false" class="text-gray-400 text-xl leading-none">✕</button>
+          </div>
+
+          <div class="space-y-4 mb-4">
+            <div>
+              <div class="text-xs font-bold text-gray-500 mb-2">원하는 제휴 유형 *</div>
+              <div class="flex gap-1.5 flex-wrap text-xs">
+                <template x-for="t in (selectedCompany ? selectedCompany.types : [])">
+                  <label class="border border-gray-300 rounded-full px-3 py-1.5 text-gray-600 cursor-pointer hover:border-emerald-500 hover:text-emerald-700">
+                    <input type="radio" name="ptype" class="hidden">
+                    <span x-text="t"></span>
+                  </label>
+                </template>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-gray-500 mb-2">제안 내용 *</div>
+              <textarea placeholder="활동/시기/규모/기대효과 등을 적어주세요"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-24 resize-none focus:border-emerald-500 focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-gray-500 mb-2">첨부 (선택)</div>
+              <button class="border border-dashed border-gray-300 rounded-lg w-full py-2 text-xs text-gray-500 hover:border-gray-400">
+                + 파일 선택
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50 text-emerald-800 text-xs rounded-lg p-3 mb-3 leading-relaxed">
+            💌 이 제안은 <strong x-text="selectedCompany ? selectedCompany.name : ''"></strong>
+            담당자 이메일로 전송됩니다.
+          </div>
+
+          <button @click="sendProposal()"
+            class="w-full bg-emerald-600 text-white font-medium rounded-lg py-3 hover:bg-emerald-700 transition">
+            보내기
+          </button>
+        </div>
+      </div>
+
+      <!-- 토스트 -->
+      <div x-show="toast" x-transition.opacity
+        class="absolute bottom-5 left-5 right-5 bg-gray-900 text-white text-sm rounded-lg px-4 py-3 text-center z-50">
+        <span x-text="toast"></span>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+function campizApp() {
+  return {
+    screen: 'landing',
+    tab: 'recommend',
+    proposalModal: false,
+    selectedCompany: null,
+    selectedReceived: null,
+    toast: '',
+    newMessage: '',
+    newMessageTag: '',
+
+    screens: [
+      { id: 'landing',  label: '① 랜딩' },
+      { id: 'signup',   label: '② 가입' },
+      { id: 'home',     label: '③ 홈' },
+      { id: 'company',  label: '④ 기업 상세' },
+      { id: 'received', label: '⑤ 받은 제안 상세' },
+    ],
+
+    homeTabs: [
+      { id: 'recommend', label: '추천' },
+      { id: 'search',    label: '탐색' },
+      { id: 'matching',  label: '내 매칭', badge: 2 },
+    ],
+
+    companies: [
+      { id: 1, name: 'OO기업', industry: 'IT 스타트업',  location: '서울',
+        types: ['후원금','물품'],         pitch: '대학생 IT 동아리 우선 지원' },
+      { id: 2, name: '△△기업', industry: '교육 플랫폼',  location: '판교',
+        types: ['멘토링','채용연계'],     pitch: '신입 개발자 풀 확보 목적' },
+      { id: 3, name: 'XX기업', industry: '게임/콘텐츠', location: '강남',
+        types: ['후원금','콘텐츠협업'],   pitch: '서비스 운영 동아리 환영' },
+    ],
+
+    proposals: [
+      { company: 'OO기업', status: '대기중', deadline: 'D-3' },
+      { company: '△△기업', status: '수락',  deadline: '✓' },
+      { company: 'XX기업', status: '거절',  deadline: '-' },
+    ],
+
+    receivedProposals: [
+      {
+        id: 1,
+        company: 'YY기업',
+        industry: '글로벌 컨설팅',
+        location: '광화문',
+        verified: true,
+        type: '멘토링',
+        receivedAt: '1일 전',
+        senderName: '인재팀 박○○ 매니저',
+        senderEmail: 'park@yyco.com',
+        attachments: [
+          { name: '멘토링_프로그램_소개.pdf', size: '1.2MB' },
+        ],
+        proposal: {
+          title: '저희 컨설턴트와의 1:1 멘토링 세션 제안드립니다',
+          content: `안녕하세요, YY기업 인재팀의 박○○입니다.
+
+저희는 매년 대학생 IT 동아리를 대상으로 비즈니스 컨설팅·커리어 멘토링 세션을 운영하고 있습니다. 이번 학기 멘토링 프로그램에 캠피즈에서 활동이 활발한 동아리 두세 곳을 초청하고자 연락드립니다.
+
+[제안 개요]
+• 시기: 2026년 6월 셋째 주 (조율 가능)
+• 형태: 컨설턴트 3명 × 2시간 그룹 세션 (대면 또는 화상)
+• 인원: 동아리 20명 내외
+• 비용: 전액 무상 제공
+
+희망하시는 형태와 시기를 회신 주시면, 일정 조율 후 진행하겠습니다.`,
+        },
+        thread: [
+          {
+            id: 'm2',
+            author: 'club',
+            authorName: 'OO동아리 김지우',
+            createdAt: '20시간 전',
+            tag: '질문',
+            content: `좋은 제안 감사드립니다. 두 가지만 여쭙고 싶어요.
+1. 그룹 세션 외에 1:1 면담 시간도 일부 포함될 수 있을까요?
+2. 화상으로 진행 시 녹화본 공유가 가능한가요?`,
+          },
+          {
+            id: 'm3',
+            author: 'company',
+            authorName: '인재팀 박○○',
+            createdAt: '5시간 전',
+            content: `1:1 면담은 그룹 세션 후 30분 정도 포함 가능합니다. 녹화본은 내부 정책상 어렵지만, 핵심 슬라이드는 공유 드릴 수 있어요.`,
+          },
+        ],
+      },
+    ],
+
+    goto(s)              { this.screen = s; },
+    openCompany(c)       { this.selectedCompany = c; this.screen = 'company'; },
+    openReceived(r)      { this.selectedReceived = r; this.screen = 'received'; },
+    sendMessage() {
+      const content = this.newMessage.trim();
+      if (!content) return;
+      const msg = {
+        id: 'm' + Date.now(),
+        author: 'club',
+        authorName: 'OO동아리 김지우',
+        createdAt: '방금 전',
+        content,
+      };
+      if (this.newMessageTag) msg.tag = this.newMessageTag;
+      this.selectedReceived.thread.push(msg);
+      this.newMessage = '';
+      this.newMessageTag = '';
+    },
+    sendProposal() {
+      const name = this.selectedCompany?.name ?? '';
+      this.proposalModal = false;
+      this.showToast('제안이 ' + name + ' 담당자에게 전송되었습니다');
+      this.tab = 'matching';
+      this.screen = 'home';
+    },
+    showToast(msg) {
+      this.toast = msg;
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.toast = '', 2800);
+    },
+  }
+}
+</script>
+
+</body>
+</html>
